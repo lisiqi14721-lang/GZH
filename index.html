@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>公众号智能排版器 | 七种主标题 + 四种二级标题样式</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #eef2f5;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .toolbar {
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 10px 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .tool-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafd;
+            padding: 5px 14px;
+            border-radius: 40px;
+        }
+
+        .tool-group span {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1f3a5f;
+        }
+
+        button, .style-selector {
+            background: white;
+            border: 1px solid #d0ddee;
+            padding: 6px 18px;
+            border-radius: 32px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #1e466e;
+        }
+
+        button:hover, .style-selector:hover {
+            background: #e6f0ff;
+            border-color: #006dd4;
+            transform: translateY(-1px);
+        }
+
+        .style-selector {
+            background: #f9fcff;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .copy-btn {
+            background: #006dd4;
+            color: white;
+            border: none;
+            margin-left: auto;
+        }
+
+        .copy-btn:hover {
+            background: #0054a6;
+        }
+
+        .main-workspace {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .editor-card, .preview-card {
+            flex: 1;
+            min-width: 340px;
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            padding: 16px 22px;
+            background: #fefefe;
+            border-bottom: 1px solid #eef2f8;
+            font-weight: 700;
+            font-size: 16px;
+            color: #006dd4;
+            letter-spacing: -0.2px;
+        }
+
+        textarea {
+            width: 100%;
+            flex: 1;
+            padding: 20px;
+            border: none;
+            font-family: 'SF Mono', 'JetBrains Mono', 'Cascadia Code', monospace;
+            font-size: 14px;
+            line-height: 1.65;
+            resize: vertical;
+            outline: none;
+            background: #ffffff;
+            color: #1e2f3e;
+            min-height: 560px;
+        }
+
+        .preview-area {
+            padding: 20px 24px;
+            background: #ffffff;
+            overflow-y: auto;
+            flex: 1;
+            min-height: 560px;
+        }
+
+        .footer-note {
+            font-size: 12px;
+            color: #6c7a91;
+            padding: 12px 20px;
+            background: #fafcff;
+            border-top: 1px solid #eef2f8;
+        }
+
+        /* 正文样式：15号字，行间距2，字间距2px */
+        .preview-area p {
+            margin: 0 0 1em 0;
+            font-size: 15px;
+            line-height: 2;
+            letter-spacing: 2px;
+            color: #2c3e50;
+        }
+
+        /* 强调样式 */
+        .em-highlight-yellow {
+            background: #fef2cf;
+            color: #b16300;
+            padding: 2px 5px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        .em-bold-red {
+            color: #c0392b;
+            font-weight: 700;
+            border-bottom: 1px solid #f9cfcf;
+        }
+        .em-card-blue {
+            background: #eef5ff;
+            border-left: 4px solid #006dd4;
+            padding: 2px 8px;
+            border-radius: 10px;
+            display: inline-block;
+            font-weight: 500;
+        }
+
+        /* 二级标题通用外边距 */
+        .subheading-item {
+            margin: 1.2em 0 0.6em 0;
+        }
+        /* 原有左竖线二级标题保留 */
+        .subheading-leftline {
+            padding-left: 12px;
+            border-left: 4px solid #006dd4;
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f3a5f;
+            line-height: 1.4;
+        }
+        .title-block {
+            margin: 0.8em 0 1em 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="toolbar">
+    <div class="tool-group">
+        <span>🎨 强调样式</span>
+        <button id="em1Btn">✨ 高亮黄底</button>
+        <button id="em2Btn">🔥 红字加粗</button>
+        <button id="em3Btn">📌 蓝框卡片</button>
+    </div>
+    <div class="tool-group">
+        <span>📌 二级标题样式（四种）</span>
+        <button id="subH2Left">样式A · 左竖线</button>
+        <button id="subH2Dots">样式B · 双圆点居中</button>
+        <button id="subH2Circle">样式C · 圆圈+文字</button>
+        <button id="subH2Point">样式D · 小圆点前缀</button>
+    </div>
+    <div class="tool-group">
+        <span>📐 一级标题样式（共七种）</span>
+        <select id="titleStyleSelect" class="style-selector">
+            <option value="style2">标题一 · 签约信息条</option>
+            <option value="style3">标题二 · 双色方块+下划线</option>
+            <option value="style4">标题三 · 胶囊编号+延伸线</option>
+            <option value="style6">标题四 · 左侧边框问答卡</option>
+            <option value="styleNew1">标题五 · 圆角装饰</option>
+            <option value="styleNew2">标题六 · 左侧金色竖条（公众号兼容版）</option>
+            <option value="styleNew3">标题七 · 左侧柱状装饰</option>
+        </select>
+    </div>
+    <button id="copyHtmlBtn" class="copy-btn">📋 复制排版HTML</button>
+</div>
+
+<div class="main-workspace">
+    <div class="editor-card">
+        <div class="card-header">✍️ 左侧编辑（支持智能粘贴，首行自动变标题）</div>
+        <textarea id="editorInput" placeholder='示例：
+# 三方协议&amp;应届生身份
+国家电网招聘对象为应届毕业生...
+[h2-left]什么是三方协议？[/h2-left]
+三方协议是毕业生、用人单位、学校三方签订的就业意向协议。
+
+[h2-dots]签约注意事项[/h2-dots]
+请仔细阅读条款...'></textarea>
+        <div class="footer-note">
+            💡 智能识别：粘贴纯文本自动将第一行设为一级标题。<br>
+            📌 二级标题：选中文字后点击上方四种按钮，分别生成不同的二级标题样式。<br>
+            ✨ 强调标记互斥，点击新强调自动清除旧标记。<br>
+            🔧 标题六已使用纯块级+左边框方案，公众号100%可保存。
+        </div>
+    </div>
+
+    <div class="preview-card">
+        <div class="card-header">📱 排版效果（正文15px/行高2/字间距2）</div>
+        <div id="previewArea" class="preview-area"></div>
+        <div class="footer-note">
+            ✅ 一级标题七种样式｜二级标题四种样式（左竖线、双圆点、圆圈、小圆点）
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- 七种一级标题模板（完整保留，标题六彻底兼容） ----------
+    const style2Template = (title) => `
+    <section style="margin: 2em 0 1.5em 0;" class="_135editor">
+        <svg width="100%" height="40" style="display: block; width: 100%; height: 40px; box-sizing: border-box; max-width: 100% !important;" data-height="40" xml:space="default">
+            <rect x="0" y="0" width="100%" height="40" fill="#eff5ff"></rect>
+            <path d="M 0,0 L 115,0 L 131,40 L 0,40 Z" fill="#006dd4"></path>
+            <path d="M 118,0 L 126,0 L 142,40 L 134,40 Z" fill="#6baeff"></path>
+            <path d="M 129,0 L 134,0 L 150,40 L 145,40 Z" fill="#6baeff"></path>
+            <g transform="translate(14, 12) scale(0.85)" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="14" height="12" rx="1"></rect>
+                <path d="M6 6h6M6 9h6M3 6h.01M3 9h.01"></path>
+            </g>
+            <text x="38" y="25" fill="#ffffff" font-size="15" font-family="-apple-system, system-ui, sans-serif" font-weight="bold" letter-spacing="1">${title}</text>
+        </svg>
+    </section>`;
+    const style3Template = (title) => `
+    <section style="display: flex; align-items: flex-start; margin: 0px 0px 24px;">
+        <svg width="24" height="24" viewbox="0 0 24 24" style="margin-right: 10px; margin-top: 4px; flex-shrink: 0; width: 24px;">
+            <rect x="0" y="0" width="14" height="14" fill="#006dd4" rx="3"></rect>
+            <rect x="8" y="8" width="14" height="14" fill="#ffd100" rx="3" opacity="0.8"></rect>
+        </svg>
+        <section style="flex:1;">
+            <section style="font-size: 22px; color: #111111; letter-spacing: 1.5px; line-height: 1.3;"><strong>${title}</strong></section>
+            <section style="margin-top: 8px; display: flex; align-items: center;"><section style="width: 45px; height: 4px; background-color: #006dd4; border-radius: 2px;"></section></section>
+        </section>
+    </section>`;
+    const style4Template = (title) => `
+    <section style="display: flex; align-items: center; margin: 34px 0px 16px;">
+        <section style="padding:0 10px; height:30px; min-width:42px; background:#006dd4; border-radius:999px; display:flex; align-items:center; justify-content:center;"><span style="color:#ffffff; font-size:14px;"><strong>📌</strong></span></section>
+        <section style="margin-left:10px; padding:0 18px; height:32px; background:#eef5ff; border:1px solid #d7e6fa; border-radius:999px; display:flex; align-items:center;"><span style="font-size:18px; color:#1a2e4a; letter-spacing:1px;"><strong>${title}</strong></span></section>
+        <section style="flex:1; height:2px; background:linear-gradient(to right, #bdd3f2, transparent); border-radius:999px;"></section>
+    </section>`;
+    const style6Template = (title) => `
+    <section style="margin:20px 0 16px; padding:3px; background:#eaf4ff; border-left:5px solid #1366be; display:flex; justify-content:space-between; align-items:center; border-radius:12px;">
+        <section style="padding:5px 10px; font-size:16px; color:#2f3192;"><strong>${title}</strong></section>
+        <section style="padding-right:10px;"><section style="width:20px;"><svg viewBox="0 0 42 27.98" style="display:block;"><g><g><polygon style="fill:#f57f51;" points="0 17.94 12.24 17.94 8 27.98 13.76 27.98 18 17.94 18 17.94 18 0 0 0 0 17.94"></polygon><polygon style="fill:#f57f51;" points="24 0 24 17.94 36.24 17.94 32 27.98 37.76 27.98 42 17.94 42 17.94 42 0 24 0"></polygon></g></g></svg></section></section>
+    </section>`;
+    const styleNew1Template = (title) => `<section style="background-color:#006dd4; border-radius:6px; padding:16px 24px; position:relative; overflow:hidden; margin:20px 0;"><h1 style="margin:0; font-size:21px; color:#FFF; line-height:1.4; font-weight:bold; letter-spacing:1.5px; position:relative; z-index:2;">${title}</h1><svg width="60" height="60" viewBox="0 0 60 60" style="position:absolute; right:0; bottom:0; z-index:1;"><polygon points="60,0 60,60 0,60" fill="#7DD3FC" fill-opacity="0.25" /><polygon points="60,20 60,60 20,60" fill="#7DD3FC" fill-opacity="0.15" /></svg></section>`;
+    
+    // ★★★ 标题六：完全兼容公众号，无绝对定位、无flex、无阴影，纯块级 + 左边框金色 ★★★
+    const styleNew2Template = (title) => `
+    <div style="background-color:#006dd4; border-left:8px solid #FBBF24; border-radius:4px; padding:12px 16px; margin:20px 0;">
+        <div style="font-size:19px; color:#FFFFFF; font-weight:bold; letter-spacing:1.5px; line-height:1.3;">${title}</div>
+    </div>`;
+    
+    const styleNew3Template = (title) => `<section style="display:flex; align-items:center; background-color:#006dd4; padding:16px 20px; border-radius:6px; margin:20px 0;"><svg width="24" height="24" viewBox="0 0 24 24" style="flex-shrink:0; margin-right:14px;"><rect x="0" y="4" width="6" height="16" fill="#7DD3FC" fill-opacity="0.8" rx="1" /><rect x="9" y="7" width="5" height="10" fill="#7DD3FC" fill-opacity="0.5" rx="1" /><rect x="17" y="10" width="4" height="4" fill="#7DD3FC" fill-opacity="0.3" rx="1" /></svg><section style="flex-grow:1;"><div style="margin:0; font-size:21px; color:#FFF; line-height:1.4; font-weight:bold; letter-spacing:1.5px;">${title}</div></section></section>`;
+
+    const TITLE_STYLES = { style2: style2Template, style3: style3Template, style4: style4Template, style6: style6Template, styleNew1: styleNew1Template, styleNew2: styleNew2Template, styleNew3: styleNew3Template };
+
+    let currentTitleStyle = "style2";
+    const editorTextarea = document.getElementById('editorInput');
+    const previewDiv = document.getElementById('previewArea');
+    const titleSelect = document.getElementById('titleStyleSelect');
+    const copyBtn = document.getElementById('copyHtmlBtn');
+
+    // ---------- 智能粘贴：纯文本自动将第一行转为标题 ----------
+    function smartProcessPaste(rawText) {
+        const lines = rawText.split(/\r?\n/);
+        if (lines.some(line => line.trim().startsWith('# '))) return rawText;
+        for (let i = 0; i < lines.length; i++) {
+            if (lines[i].trim() !== '') {
+                lines[i] = '# ' + lines[i].trim();
+                break;
+            }
+        }
+        return lines.join('\n');
+    }
+    editorTextarea.addEventListener('paste', (e) => {
+        e.preventDefault();
+        let pasteText = (e.clipboardData || window.clipboardData).getData('text/plain');
+        if (pasteText) {
+            const processed = smartProcessPaste(pasteText);
+            const start = editorTextarea.selectionStart;
+            const end = editorTextarea.selectionEnd;
+            const currentValue = editorTextarea.value;
+            editorTextarea.value = currentValue.substring(0, start) + processed + currentValue.substring(end);
+            editorTextarea.setSelectionRange(start + processed.length, start + processed.length);
+            renderPreview();
+        }
+    });
+
+    // ---------- 强调辅助（移除旧标记）----------
+    function removeAllEmphasisMarkers(text) {
+        return text.replace(/\[强调1\]|\[\/强调1\]|\[强调2\]|\[\/强调2\]|\[强调3\]|\[\/强调3\]/g, '');
+    }
+    function wrapSelectedText(openTag, closeTag) {
+        const ta = editorTextarea;
+        const start = ta.selectionStart, end = ta.selectionEnd;
+        if (start === end) { alert('请先选中文字'); return; }
+        let selected = ta.value.substring(start, end);
+        const clean = removeAllEmphasisMarkers(selected);
+        const newText = openTag + clean + closeTag;
+        ta.value = ta.value.substring(0, start) + newText + ta.value.substring(end);
+        ta.focus();
+        ta.setSelectionRange(start + openTag.length, end + openTag.length);
+        renderPreview();
+    }
+    document.getElementById('em1Btn').onclick = () => wrapSelectedText('[强调1]', '[/强调1]');
+    document.getElementById('em2Btn').onclick = () => wrapSelectedText('[强调2]', '[/强调2]');
+    document.getElementById('em3Btn').onclick = () => wrapSelectedText('[强调3]', '[/强调3]');
+
+    // ---------- 二级标题包裹（四种不同标记）----------
+    function wrapSubHeading(openTag, closeTag) {
+        const ta = editorTextarea;
+        const start = ta.selectionStart, end = ta.selectionEnd;
+        if (start === end) { alert('请先选中需要作为二级标题的文字'); return; }
+        let selected = ta.value.substring(start, end);
+        selected = selected.replace(/\[h2-left\]|\[\/h2-left\]|\[h2-dots\]|\[\/h2-dots\]|\[h2-circle\]|\[\/h2-circle\]|\[h2-point\]|\[\/h2-point\]/g, '');
+        const newText = openTag + selected + closeTag;
+        ta.value = ta.value.substring(0, start) + newText + ta.value.substring(end);
+        ta.focus();
+        ta.setSelectionRange(start + openTag.length, end + openTag.length);
+        renderPreview();
+    }
+    document.getElementById('subH2Left').onclick = () => wrapSubHeading('[h2-left]', '[/h2-left]');
+    document.getElementById('subH2Dots').onclick = () => wrapSubHeading('[h2-dots]', '[/h2-dots]');
+    document.getElementById('subH2Circle').onclick = () => wrapSubHeading('[h2-circle]', '[/h2-circle]');
+    document.getElementById('subH2Point').onclick = () => wrapSubHeading('[h2-point]', '[/h2-point]');
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+    }
+
+    // ---------- 解析正文标记：强调 + 四种二级标题 ----------
+    function parseInlineMarkup(text) {
+        if (!text) return '';
+        let result = text;
+        // 1. 二级标题样式A：左竖线
+        result = result.replace(/\[h2-left\]([\s\S]*?)\[\/h2-left\]/g, (match, content) => {
+            return `<div class="subheading-item"><div class="subheading-leftline">${escapeHtml(content)}</div></div>`;
+        });
+        // 2. 二级标题样式B：双圆点居中
+        result = result.replace(/\[h2-dots\]([\s\S]*?)\[\/h2-dots\]/g, (match, content) => {
+            const title = escapeHtml(content);
+            return `<div class="subheading-item" style="margin:15px auto;">
+                <section style="display: flex; justify-content: center; align-items: center; margin:5px auto;">
+                    <section style="width:7px; box-sizing:border-box;"><img class="assistant" style="width:100%; display:block; vertical-align:baseline; box-sizing:border-box; max-width:100% !important;" src="https://image2.135editor.com/cache/remote/aHR0cHM6Ly9tbWJpei5xbG9nby5jbi9tbWJpel9wbmcvN1FSVHZrSzJxQzVxM3J1a2JSSU5mVEEwZ3dITWh4RjJoYWljaWNBU0FDZmN3b3dJTTl6anF3TUlERlZRU3ZHZkx1cElzN1VhNlI0cFZOM2tEcXd4N0RkUS8w" data-width="100%" draggable="false"/></section>
+                    <section class="135brush" data-brushtype="text" style="text-align:center; color:#006dd4; letter-spacing:1.5px; padding:0px 4px; box-sizing:border-box;"><strong>${title}</strong></section>
+                    <section style="width:7px; box-sizing:border-box;"><img class="assistant" style="width:100%; display:block; vertical-align:baseline; box-sizing:border-box; max-width:100% !important;" src="https://image2.135editor.com/cache/remote/aHR0cHM6Ly9tbWJpei5xbG9nby5jbi9tbWJpel9wbmcvN1FSVHZrSzJxQzVxM3J1a2JSSU5mVEEwZ3dITWh4RjJoYWljaWNBU0FDZmN3b3dJTTl6anF3TUlERlZRU3ZHZkx1cElzN1VhNlI0cFZOM2tEcXd4N0RkUS8w" data-width="100%" draggable="false"/></section>
+                </section>
+            </div>`;
+        });
+        // 3. 二级标题样式C：圆圈+文字
+        result = result.replace(/\[h2-circle\]([\s\S]*?)\[\/h2-circle\]/g, (match, content) => {
+            const title = escapeHtml(content);
+            return `<div class="subheading-item" style="text-align:left; margin:12px 0;">
+                <span style="vertical-align:middle; color:#ffffff; background-color:#ffffff; display:inline-block; border:solid 3px #006dd4; width:20px; height:20px; border-radius:50%; margin:3px; box-sizing:border-box;"></span>
+                <strong><span class="135brush" data-brushtype="text" style="font-size:18px; color:#060606; margin-left:5px;">${title}</span></strong>
+            </div>`;
+        });
+        // 4. 二级标题样式D：小圆点前缀
+        result = result.replace(/\[h2-point\]([\s\S]*?)\[\/h2-point\]/g, (match, content) => {
+            const title = escapeHtml(content);
+            return `<div class="subheading-item" style="display:flex; justify-content:flex-start; margin:12px 0;">
+                <section style="flex-shrink:0; padding-top:9px; box-sizing:border-box;"><section class="assistant" style="width:8px; height:8px; background-color:#006dd4; border-radius:50%; box-sizing:border-box;"></section></section>
+                <section><section class="135brush" data-brushtype="text" style="font-size:16px; letter-spacing:1.5px; color:#262626; margin:0 12px;"><strong>${title}</strong></section></section>
+            </div>`;
+        });
+        // 强调标记
+        result = result.replace(/\[强调1\]([\s\S]*?)\[\/强调1\]/g, (m, c) => `<span class="em-highlight-yellow">${escapeHtml(c)}</span>`);
+        result = result.replace(/\[强调2\]([\s\S]*?)\[\/强调2\]/g, (m, c) => `<span class="em-bold-red">${escapeHtml(c)}</span>`);
+        result = result.replace(/\[强调3\]([\s\S]*?)\[\/强调3\]/g, (m, c) => `<span class="em-card-blue">${escapeHtml(c)}</span>`);
+        // 保护已生成的html标签
+        const tempFlag = '%%TAG_FLAG%%';
+        const tagList = [];
+        result = result.replace(/<(span|div|section)\s+[^>]*>[\s\S]*?<\/\1>/g, (match) => { tagList.push(match); return tempFlag; });
+        result = escapeHtml(result);
+        tagList.forEach(tag => { result = result.replace(tempFlag, tag); });
+        return result;
+    }
+
+    function generateTitleHtml(styleKey, titleText) {
+        const fn = TITLE_STYLES[styleKey];
+        if (!fn) return `<h3 style="font-size:22px; font-weight:bold;">${titleText}</h3>`;
+        const parsed = parseInlineMarkup(titleText);
+        return fn(parsed);
+    }
+
+    function renderPreview() {
+        const raw = editorTextarea.value;
+        const lines = raw.split(/\r?\n/);
+        let html = [];
+        for (let line of lines) {
+            const titleMatch = line.match(/^#\s+(.+)$/);
+            if (titleMatch) {
+                const titleHtml = generateTitleHtml(currentTitleStyle, titleMatch[1].trim());
+                html.push(`<div class="title-block">${titleHtml}</div>`);
+            } else {
+                if (line.trim() === "") {
+                    html.push(`<div style="height:0.8rem;"></div>`);
+                } else {
+                    let processed = parseInlineMarkup(line);
+                    processed = processed.replace(/\n/g, '<br>');
+                    if (processed.includes('subheading-item') || processed.includes('subheading-leftline')) {
+                        html.push(processed);
+                    } else {
+                        html.push(`<p>${processed}</p>`);
+                    }
+                }
+            }
+        }
+        previewDiv.innerHTML = html.join('');
+    }
+
+    function changeStyle(styleVal) { currentTitleStyle = styleVal; renderPreview(); }
+    titleSelect.addEventListener('change', (e) => changeStyle(e.target.value));
+    editorTextarea.addEventListener('input', () => renderPreview());
+    copyBtn.addEventListener('click', async () => {
+        const styleContent = document.querySelector('style').innerHTML;
+        const fullHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${styleContent}</style></head><body style="margin:0; padding:16px; background:#fff;">${previewDiv.innerHTML}</body></html>`;
+        try { await navigator.clipboard.writeText(fullHtml); alert('✅ 已复制完整HTML，标题六为兼容版本，可安全粘贴至公众号'); } catch(e) { alert('复制失败'); }
+    });
+
+    // 初始化示例内容
+    function initDemo() {
+        editorTextarea.value = `# 三方协议&应届生身份
+
+国家电网招聘对象为应届毕业生，[强调1]三方协议并非正式劳动合同[/强调1]，只要未入职未缴社保，应届生身份依然保留。
+
+[h2-left]什么是三方协议？[/h2-left]
+三方协议是毕业生、用人单位、学校三方签订的就业意向协议，并非正式劳动合同。
+
+# 各省市单位对三方协议的要求
+
+[强调2]重要提醒：部分省份资格审查时需要空白三方[/强调2]，已签约同学请提前解约。
+
+[h2-dots]资格审查与三方协议的关系[/h2-dots]
+大部分省份在笔试前的资格审查阶段要求提供空白三方，也有部分省份在签约阶段使用。
+
+# 已签三方怎么补救
+
+✅ 纸签解约：向单位发起解约 → 开具解约协议书 → 上交材料。
+✅ 网签解约：系统提交解约申请并上传附件。
+
+[h2-circle]解约注意事项[/h2-circle]
+各学校流程可能存在差异，详细做法可咨询辅导员。
+
+[h2-point]补充说明[/h2-point]
+解约成功后需获取新的空白三方，网签同学注意保存解约证明。`;
+        renderPreview();
+    }
+    initDemo();
+    titleSelect.value = "style2";
+    currentTitleStyle = "style2";
+</script>
+</body>
+</html>
